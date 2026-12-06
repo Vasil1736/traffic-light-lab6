@@ -1,37 +1,18 @@
-
-.container {
+.app {
   text-align: center;
   padding: 30px;
-  font-family: Arial, sans-serif;
-}
-
-h1 {
-  color: #222;
-  font-size: 36px;
-}
-
-h2 {
-  color: #444;
-  font-size: 20px;
-}
-
-.traffic-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 100px;
-  flex-wrap: wrap;
-  margin-top: 40px;
 }
 
 .traffic-lights {
   display: flex;
-  background-color: #333;
-  padding: 15px;
-  border-radius: 20px;
+  justify-content: center;
+  align-items: center;
   gap: 12px;
+  background: #292929;
+  padding: 20px;
+  border-radius: 20px;
   width: fit-content;
-  margin: 20px auto;
+  margin: 30px auto;
 }
 
 .traffic-lights.vertical {
@@ -43,20 +24,55 @@ h2 {
 }
 
 .light {
-  width: 70px;
-  height: 70px;
+  width: 75px;
+  height: 75px;
   border-radius: 50%;
-  border: 3px solid #222;
+  opacity: 0.25;
+  cursor: pointer;
+  transition: 0.2s;
 }
 
-.red {
-  background-color: red;
+.light.red {
+  background: red;
 }
 
-.yellow {
-  background-color: yellow;
+.light.yellow {
+  background: yellow;
 }
 
-.green {
-  background-color: green;
+.light.green {
+  background: limegreen;
+}
+
+.light.active {
+  opacity: 1;
+  box-shadow: 0 0 20px currentColor;
+}
+
+.stats {
+  max-width: 400px;
+  margin: 20px auto;
+  padding: 20px;
+  background: #eeeeee;
+  border-radius: 12px;
+  color: #222;
+}
+
+.stats-items {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+}
+
+.stats button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 7px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+.stats button:hover {
+  background: #1d4ed8;
 }

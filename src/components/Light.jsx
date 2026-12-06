@@ -1,7 +1,11 @@
 
-function Light({ color }) {
+function Light({ color, active, onSelect }) {
   return (
-    <div className={`light ${color}`}></div>
+    <div
+      className={`light ${color} ${active ? "active" : ""}`}
+      onClick={() => onSelect(color)}
+    >
+    </div>
   );
 }
 
