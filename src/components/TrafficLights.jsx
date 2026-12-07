@@ -1,10 +1,13 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Light from "./Light";
 import StatsBar from "./StatsBar";
 
+const signalCycle = ["red", "yellow", "green", "yellow"];
+
 function TrafficLights() {
-  const [currentSignal, setCurrentSignal] = useState("red");
+  const [phaseIndex, setPhaseIndex] = useState(0);
+  const [isAutomatic, setIsAutomatic] = useState(false);
 
   const [counts, setCounts] = useState({
     red: 0,
@@ -14,8 +17,30 @@ function TrafficLights() {
 
   const [orientation, setOrientation] = useState("vertical");
 
+  // Поточний колір визначається за індексом фази
+  const currentSignal = signalCycle[phaseIndex];
+
+  // Автоматичне перемикання світлофора
+  useEffect(() => {
+    if (!isAutomatic) {
+      return;
+    }
+
+    const timerId = setInterval(() => {
+      setPhaseIndex(previous => (previous + 1) % signalCycle.length);
+    }, 1000);
+
+    // Очищення таймера при зупинці або видаленні компонента
+    return () => {
+      clearInterval(timerId);
+    };
+  }, [isAutomatic]);
+
+  // Ручне перемикання кольору
   function handleSelect(color) {
-    setCurrentSignal(color);
+    const index = signalCycle.indexOf(color);
+
+    setPhaseIndex(index);
 
     setCounts(previous => ({
       ...previous,
@@ -33,10 +58,47 @@ function TrafficLights() {
 
   return (
     <div>
+      <div className="mode-controls">
+        <button
+          onClick={() => setIsAutomatic(true)}
+          disabled={isAutomatic}
+        >
+          Запустити
+        </button>
+
+        <button
+          onClick={() => setIsAutomatic(false)}
+          disabled={!isAutomatic}
+        >
+          Зупинити
+        </button>
+      </div>
+
+      <p className="mode-status">
+        Режим: {isAutomatic ? "Автоматичний" : "Ручний"}
+      </p>
+
       <div className={`traffic-lights ${orientation}`}>
-        <Light color="red" active={currentSignal === "red"} onSelect={handleSelect} />
-        <Light color="yellow" active={currentSignal === "yellow"} onSelect={handleSelect} />
-        <Light color="green" active={currentSignal === "green"} onSelect={handleSelect} />
+        <Light
+          color="red"
+          active={currentSignal === "red"}
+          onSelect={handleSelect}
+          disabled={isAutomatic}
+        />
+
+        <Light
+          color="yellow"
+          active={currentSignal === "yellow"}
+          onSelect={handleSelect}
+          disabled={isAutomatic}
+        />
+
+        <Light
+          color="green"
+          active={currentSignal === "green"}
+          onSelect={handleSelect}
+          disabled={isAutomatic}
+        />
       </div>
 
       <StatsBar

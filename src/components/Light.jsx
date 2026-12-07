@@ -1,9 +1,14 @@
 
-function Light({ color, active, onSelect }) {
+function Light({ color, active, onSelect, disabled }) {
   return (
     <div
-      className={`light ${color} ${active ? "active" : ""}`}
-      onClick={() => onSelect(color)}
+      className={`light ${color} ${active ? "active" : ""} ${disabled ? "disabled" : ""
+        }`}
+      onClick={() => {
+        if (!disabled) {
+          onSelect(color);
+        }
+      }}
     >
     </div>
   );
