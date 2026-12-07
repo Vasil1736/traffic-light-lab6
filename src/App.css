@@ -106,3 +106,25 @@
 .stats button:hover {
   background: #1d4ed8;
 }
+
+.navigation {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.navigation a {
+  text-decoration: none;
+  color: #333;
+  font-weight: bold;
+}
+
+.navigation a.active {
+  color: #007bff;
+}
+
+main {
+  text-align: center;
+}

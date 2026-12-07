@@ -1,75 +1,22 @@
 
-import { useState, useEffect } from "react";
 import Light from "./Light";
-import StatsBar from "./StatsBar";
 
-const signalCycle = ["red", "yellow", "green", "yellow"];
-
-function TrafficLights() {
-  const [phaseIndex, setPhaseIndex] = useState(0);
-  const [isAutomatic, setIsAutomatic] = useState(false);
-
-  const [counts, setCounts] = useState({
-    red: 0,
-    yellow: 0,
-    green: 0
-  });
-
-  const [orientation, setOrientation] = useState("vertical");
-
-  // Поточний колір визначається за індексом фази
-  const currentSignal = signalCycle[phaseIndex];
-
-  // Автоматичне перемикання світлофора
-  useEffect(() => {
-    if (!isAutomatic) {
-      return;
-    }
-
-    const timerId = setInterval(() => {
-      setPhaseIndex(previous => (previous + 1) % signalCycle.length);
-    }, 1000);
-
-    // Очищення таймера при зупинці або видаленні компонента
-    return () => {
-      clearInterval(timerId);
-    };
-  }, [isAutomatic]);
-
-  // Ручне перемикання кольору
-  function handleSelect(color) {
-    const index = signalCycle.indexOf(color);
-
-    setPhaseIndex(index);
-
-    setCounts(previous => ({
-      ...previous,
-      [color]: previous[color] + 1
-    }));
-  }
-
-  function toggleOrientation() {
-    setOrientation(previous =>
-      previous === "vertical" ? "horizontal" : "vertical"
-    );
-  }
-
-  const totalClicks = counts.red + counts.yellow + counts.green;
-
+function TrafficLights({
+  currentSignal,
+  orientation,
+  isAutomatic,
+  onSelect,
+  onStart,
+  onStop
+}) {
   return (
     <div>
       <div className="mode-controls">
-        <button
-          onClick={() => setIsAutomatic(true)}
-          disabled={isAutomatic}
-        >
+        <button onClick={onStart} disabled={isAutomatic}>
           Запустити
         </button>
 
-        <button
-          onClick={() => setIsAutomatic(false)}
-          disabled={!isAutomatic}
-        >
+        <button onClick={onStop} disabled={!isAutomatic}>
           Зупинити
         </button>
       </div>
@@ -82,32 +29,24 @@ function TrafficLights() {
         <Light
           color="red"
           active={currentSignal === "red"}
-          onSelect={handleSelect}
+          onSelect={onSelect}
           disabled={isAutomatic}
         />
 
         <Light
           color="yellow"
           active={currentSignal === "yellow"}
-          onSelect={handleSelect}
+          onSelect={onSelect}
           disabled={isAutomatic}
         />
 
         <Light
           color="green"
           active={currentSignal === "green"}
-          onSelect={handleSelect}
+          onSelect={onSelect}
           disabled={isAutomatic}
         />
       </div>
-
-      <StatsBar
-        counts={counts}
-        totalClicks={totalClicks}
-        currentSignal={currentSignal}
-        orientation={orientation}
-        onToggleOrientation={toggleOrientation}
-      />
     </div>
   );
 }
