@@ -13,12 +13,37 @@ function TrafficLightPage() {
         selectSignal,
         startAutomatic,
         stopAutomatic,
-        toggleOrientation
+        toggleOrientation,
+
+        loadStatus,
+        loadError,
+        saveStatus,
+        saveError,
+        reloadTrafficLights,
+        saveCurrentSignal
     } = useTrafficLights();
 
     return (
         <div>
             <h1>Світлофор</h1>
+
+            {loadStatus === "loading" && (
+                <p>Завантаження даних із сервера...</p>
+            )}
+
+            {loadStatus === "error" && (
+                <div>
+                    <p>Помилка завантаження: {loadError}</p>
+
+                    <button onClick={reloadTrafficLights}>
+                        Повторити
+                    </button>
+                </div>
+            )}
+
+            {loadStatus === "success" && (
+                <p>Дані успішно завантажено із сервера.</p>
+            )}
 
             <TrafficLights
                 currentSignal={currentSignal}
@@ -36,6 +61,28 @@ function TrafficLightPage() {
                 orientation={orientation}
                 onToggleOrientation={toggleOrientation}
             />
+
+            <div>
+                <button
+                    onClick={saveCurrentSignal}
+                    disabled={
+                        loadStatus !== "success" ||
+                        saveStatus === "saving"
+                    }
+                >
+                    {saveStatus === "saving"
+                        ? "Збереження..."
+                        : "Зберегти стан на сервері"}
+                </button>
+
+                {saveStatus === "success" && (
+                    <p>Стан успішно збережено на сервері.</p>
+                )}
+
+                {saveStatus === "error" && (
+                    <p>Помилка збереження: {saveError}</p>
+                )}
+            </div>
         </div>
     );
 }

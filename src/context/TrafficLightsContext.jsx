@@ -1,5 +1,16 @@
 
-import { createContext, useContext, useState, useEffect } from "react";
+import {
+    createContext,
+    useContext,
+    useState,
+    useEffect,
+    useCallback
+} from "react";
+
+import {
+    getTrafficLights,
+    updateTrafficLight
+} from "../api/trafficLightsApi";
 
 const TrafficLightsContext = createContext(null);
 
@@ -17,7 +28,52 @@ export function TrafficLightsProvider({ children }) {
 
     const [orientation, setOrientation] = useState("vertical");
 
+    const [serverRecords, setServerRecords] = useState([]);
+
+    const [loadStatus, setLoadStatus] = useState("idle");
+    const [loadError, setLoadError] = useState(null);
+
+    const [saveStatus, setSaveStatus] = useState("idle");
+    const [saveError, setSaveError] = useState(null);
+
     const currentSignal = signalCycle[phaseIndex];
+
+    const reloadTrafficLights = useCallback(async () => {
+        setLoadStatus("loading");
+        setLoadError(null);
+
+        try {
+            const records = await getTrafficLights();
+
+            setServerRecords(records);
+
+            const mainRecord = records.find(
+                record => record.id === "main"
+            );
+
+            if (!mainRecord) {
+                throw new Error("Record main not found");
+            }
+
+            const index = signalCycle.indexOf(
+                mainRecord.currentSignal
+            );
+
+            if (index === -1) {
+                throw new Error("Unknown traffic light signal");
+            }
+
+            setPhaseIndex(index);
+            setLoadStatus("success");
+        } catch (error) {
+            setLoadError(error.message);
+            setLoadStatus("error");
+        }
+    }, []);
+
+    useEffect(() => {
+        reloadTrafficLights();
+    }, [reloadTrafficLights]);
 
     useEffect(() => {
         if (!isAutomatic) {
@@ -25,7 +81,9 @@ export function TrafficLightsProvider({ children }) {
         }
 
         const timerId = setInterval(() => {
-            setPhaseIndex(previous => (previous + 1) % signalCycle.length);
+            setPhaseIndex(previous =>
+                (previous + 1) % signalCycle.length
+            );
         }, 1000);
 
         return () => {
@@ -39,6 +97,10 @@ export function TrafficLightsProvider({ children }) {
         }
 
         const index = signalCycle.indexOf(color);
+
+        if (index === -1) {
+            return;
+        }
 
         setPhaseIndex(index);
 
@@ -62,6 +124,35 @@ export function TrafficLightsProvider({ children }) {
         );
     }
 
+    async function saveCurrentSignal() {
+        if (saveStatus === "saving") {
+            return;
+        }
+
+        setSaveStatus("saving");
+        setSaveError(null);
+
+        try {
+            const updatedRecord = await updateTrafficLight(
+                "main",
+                currentSignal
+            );
+
+            setServerRecords(previous =>
+                previous.map(record =>
+                    record.id === updatedRecord.id
+                        ? updatedRecord
+                        : record
+                )
+            );
+
+            setSaveStatus("success");
+        } catch (error) {
+            setSaveError(error.message);
+            setSaveStatus("error");
+        }
+    }
+
     const totalClicks = counts.red + counts.yellow + counts.green;
 
     const value = {
@@ -70,10 +161,20 @@ export function TrafficLightsProvider({ children }) {
         totalClicks,
         orientation,
         isAutomatic,
+
+        loadStatus,
+        loadError,
+        saveStatus,
+        saveError,
+        serverRecords,
+
         selectSignal,
         startAutomatic,
         stopAutomatic,
-        toggleOrientation
+        toggleOrientation,
+
+        reloadTrafficLights,
+        saveCurrentSignal
     };
 
     return (
