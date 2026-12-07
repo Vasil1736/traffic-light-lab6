@@ -10,18 +10,26 @@ function TrafficLights({
   onStop
 }) {
   return (
-    <div>
-      <div className="mode-controls">
-        <button onClick={onStart} disabled={isAutomatic}>
+    <div className="w-full">
+      <div className="flex flex-wrap justify-center gap-3 mt-4">
+        <button
+          className="btn btn-primary"
+          onClick={onStart}
+          disabled={isAutomatic}
+        >
           Запустити
         </button>
 
-        <button onClick={onStop} disabled={!isAutomatic}>
+        <button
+          className="btn btn-error"
+          onClick={onStop}
+          disabled={!isAutomatic}
+        >
           Зупинити
         </button>
       </div>
 
-      <p className="mode-status">
+      <p className="text-center mt-3 font-medium" role="status">
         Режим: {isAutomatic ? "Автоматичний" : "Ручний"}
       </p>
 

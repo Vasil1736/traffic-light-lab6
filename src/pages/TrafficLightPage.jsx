@@ -23,65 +23,122 @@ function TrafficLightPage() {
         saveCurrentSignal
     } = useTrafficLights();
 
+    const signalNames = {
+        red: "Червоний",
+        yellow: "Жовтий",
+        green: "Зелений"
+    };
+
     return (
-        <div>
-            <h1>Світлофор</h1>
+        <div className="space-y-6">
+            <div className="text-center">
+                <h1 className="text-3xl font-bold">Світлофор</h1>
+                <p className="text-base-content/70 mt-2">
+                    Керуйте сигналами світлофора та переглядайте його стан.
+                </p>
+            </div>
 
             {loadStatus === "loading" && (
-                <p>Завантаження даних із сервера...</p>
+                <div className="alert alert-info" role="status">
+                    <span className="loading loading-spinner loading-md"></span>
+                    <span>Завантаження даних із сервера...</span>
+                </div>
             )}
 
             {loadStatus === "error" && (
-                <div>
-                    <p>Помилка завантаження: {loadError}</p>
-
-                    <button onClick={reloadTrafficLights}>
-                        Повторити
-                    </button>
+                <div className="alert alert-error" role="alert">
+                    <div>
+                        <p>Помилка завантаження: {loadError}</p>
+                        <button
+                            className="btn btn-sm btn-outline mt-2"
+                            onClick={reloadTrafficLights}
+                        >
+                            Повторити
+                        </button>
+                    </div>
                 </div>
             )}
 
             {loadStatus === "success" && (
-                <p>Дані успішно завантажено із сервера.</p>
+                <div className="alert alert-success" role="status">
+                    Дані успішно завантажено із сервера.
+                </div>
             )}
 
-            <TrafficLights
-                currentSignal={currentSignal}
-                orientation={orientation}
-                isAutomatic={isAutomatic}
-                onSelect={selectSignal}
-                onStart={startAutomatic}
-                onStop={stopAutomatic}
-            />
+            <div className="card bg-base-100 shadow-sm">
+                <div className="card-body items-center">
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                        <span className="badge badge-primary badge-lg">
+                            Поточний сигнал: {signalNames[currentSignal]}
+                        </span>
 
-            <StatsBar
-                counts={counts}
-                totalClicks={totalClicks}
-                currentSignal={currentSignal}
-                orientation={orientation}
-                onToggleOrientation={toggleOrientation}
-            />
+                        <span className="badge badge-outline">
+                            {isAutomatic ? "Автоматичний режим" : "Ручний режим"}
+                        </span>
+                    </div>
 
-            <div>
-                <button
-                    onClick={saveCurrentSignal}
-                    disabled={
-                        loadStatus !== "success" ||
-                        saveStatus === "saving"
-                    }
-                >
-                    {saveStatus === "saving"
-                        ? "Збереження..."
-                        : "Зберегти стан на сервері"}
-                </button>
+                    <TrafficLights
+                        currentSignal={currentSignal}
+                        orientation={orientation}
+                        isAutomatic={isAutomatic}
+                        onSelect={selectSignal}
+                        onStart={startAutomatic}
+                        onStop={stopAutomatic}
+                    />
+                </div>
+            </div>
 
-                {saveStatus === "success" && (
-                    <p>Стан успішно збережено на сервері.</p>
-                )}
+            <div className="card bg-base-100 shadow-sm">
+                <div className="card-body">
+                    <h2 className="card-title">Статистика</h2>
 
-                {saveStatus === "error" && (
-                    <p>Помилка збереження: {saveError}</p>
-                )}
+                    <StatsBar
+                        counts={counts}
+                        totalClicks={totalClicks}
+                        currentSignal={currentSignal}
+                        orientation={orientation}
+                        onToggleOrientation={toggleOrientation}
+                    />
+                </div>
+            </div>
+
+            <div className="card bg-base-100 shadow-sm">
+                <div className="card-body">
+                    <h2 className="card-title">Збереження даних</h2>
+
+                    <p className="text-base-content/70">
+                        Збережіть поточний сигнал на сервері.
+                    </p>
+
+                    <button
+                        className="btn btn-primary"
+                        onClick={saveCurrentSignal}
+                        disabled={
+                            loadStatus !== "success" ||
+                            saveStatus === "saving"
+                        }
+                    >
+                        {saveStatus === "saving" && (
+                            <span className="loading loading-spinner loading-sm"></span>
+                        )}
+
+                        {saveStatus === "saving"
+                            ? "Збереження..."
+                            : "Зберегти стан на сервері"}
+                    </button>
+
+                    {saveStatus === "success" && (
+                        <div className="alert alert-success" role="status">
+                            Стан успішно збережено на сервері.
+                        </div>
+                    )}
+
+                    {saveStatus === "error" && (
+                        <div className="alert alert-error" role="alert">
+                            Помилка збереження: {saveError}
+                        </div>
+                    )}
+                </div>
             </div>
         </div>
     );
